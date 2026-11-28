@@ -1,0 +1,102 @@
+import "server-only";
+import { db, rpc } from "./supabase";
+import { parseNcaaBracket } from "./ncaa.ts";
+import { scoreBracket, type GameResult } from "./scoring.ts";
+import { NCAA_BRACKET_URL, type Picks } from "./tournament.ts";
+
+export type BracketRow = {
+  id: string;
+  user_id: string;
+  email: string;
+  name: string;
+  picks: Picks;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GameRow = GameResult & { manual: boolean; updated_at: string };
+
+export async function getResults(): Promise<Record<number, GameRow>> {
+  const { data, error } = await db().from("games").select("*").order("id");
+  if (error) throw error;
+  return Object.fromEntries((data as GameRow[]).map((g) => [g.id, g]));
+}
+
+export async function listBrackets() {
+  return (await rpc<BracketRow[]>("app_list_brackets")) ?? [];
+}
+
+export async function getBracketByUser(userId: string) {
+  return (await listBrackets()).find((b) => b.user_id === userId) ?? null;
+}
+
+export async function getBracketById(id: string) {
+  return (await listBrackets()).find((b) => b.id === id) ?? null;
+}
+
+export async function upsertBracket(b: { user_id: string; email: string; name: string; picks: Picks }) {
+  await rpc("app_upsert_bracket", { p_user: b.user_id, p_email: b.email, p_name: b.name, p_picks: b.picks });
+}
+
+export async function updateGames(rows: Array<Omit<GameRow, "updated_at">>) {
+  await rpc("app_update_games", { p_rows: rows });
+}
+
+const updateSync = (patch: Record<string, string | null>) => rpc("app_update_sync", { p_patch: patch });
+
+export async function getLeaderboard() {
+  const [results, data] = await Promise.all([getResults(), listBrackets()]);
+  const rows = data.map((b) => ({
+    id: b.id,
+    name: b.name,
+    ...scoreBracket(b.picks, results),
+  }));
+  rows.sort((a, b) => b.total - a.total || b.exacts - a.exacts || b.possible - a.possible || a.name.localeCompare(b.name));
+  let rank = 0;
+  return rows.map((r, i) => {
+    if (i === 0 || r.total !== rows[i - 1].total || r.exacts !== rows[i - 1].exacts) rank = i + 1;
+    return { ...r, rank };
+  });
+}
+
+const SYNC_EVERY_MS = 60_000;
+
+/**
+ * Pull scores from ncaa.com if the last attempt is older than a minute.
+ * Games an admin has marked "manual" are left alone.
+ */
+export async function syncScoresIfStale(force = false) {
+  const client = db();
+  const { data: state } = await client.from("sync_state").select("*").eq("id", 1).single();
+  const last = state?.last_attempt ? new Date(state.last_attempt).getTime() : 0;
+  if (!force && Date.now() - last < SYNC_EVERY_MS) return { skipped: true };
+  await updateSync({ last_attempt: new Date().toISOString() });
+  try {
+    const res = await fetch(NCAA_BRACKET_URL, {
+      headers: { "user-agent": "Mozilla/5.0 (bracket-challenge score sync)" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`Score source returned HTTP ${res.status}`);
+    const parsed = parseNcaaBracket(await res.text());
+    if (parsed.length === 0) throw new Error("Couldn't find any games on the score page.");
+    const current = await getResults();
+    const now = new Date().toISOString();
+    const updates = parsed
+      .filter((g) => !current[g.id]?.manual)
+      .filter((g) => g.status !== "pre" || current[g.id]?.status === "pre")
+      .map((g) => ({ id: g.id, status: g.status, scores: g.scores, winner: g.winner, manual: false }));
+    if (updates.length) await updateGames(updates);
+    await updateSync({ last_success: now, last_error: null });
+    return { updated: updates.length };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    await updateSync({ last_error: msg }).catch(() => {});
+    return { error: msg };
+  }
+}
+
+export async function getSyncState() {
+  const { data } = await db().from("sync_state").select("*").eq("id", 1).single();
+  return data as { last_attempt: string | null; last_success: string | null; last_error: string | null } | null;
+}
