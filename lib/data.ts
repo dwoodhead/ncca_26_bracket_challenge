@@ -51,10 +51,16 @@ export async function getLeaderboard() {
     name: b.name,
     ...scoreBracket(b.picks, results),
   }));
-  rows.sort((a, b) => b.total - a.total || b.exacts - a.exacts || b.possible - a.possible || a.name.localeCompare(b.name));
+  // Tiebreakers: games with the winner right, then games with the goal difference right, then exact scores.
+  const key = (r: (typeof rows)[number]) => [r.total, r.correctWinners, r.correctDiffs, r.exacts];
+  rows.sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return kb[i] - ka[i];
+    return a.name.localeCompare(b.name);
+  });
   let rank = 0;
   return rows.map((r, i) => {
-    if (i === 0 || r.total !== rows[i - 1].total || r.exacts !== rows[i - 1].exacts) rank = i + 1;
+    if (i === 0 || key(r).join() !== key(rows[i - 1]).join()) rank = i + 1;
     return { ...r, rank };
   });
 }

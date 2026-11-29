@@ -48,6 +48,8 @@ test("scores a bracket against results", () => {
   assert.equal(g[5].total, 4 + 5);           // semis: winner + exact
   assert.equal(s.total, 7 + 3 + 1 + 9);
   assert.equal(s.exacts, 2);
+  assert.equal(s.correctWinners, 3); // games 1, 2, 5
+  assert.equal(s.correctDiffs, 3);   // games 1, 2, 5
   assert.equal(MAX_POINTS, 24 + 35);
   // Game 6 pick (Stanford) is eliminated; Fordham (picked champion) is still alive.
   // Remaining: game 4 (2+5), game 6 (0+5), game 7 (8+5)

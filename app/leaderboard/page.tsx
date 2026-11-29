@@ -19,7 +19,7 @@ export default async function Leaderboard() {
       </p>
       <table className="table leaderboard">
         <thead>
-          <tr><th>#</th><th>Bracket</th><th className="num">Points</th><th className="num">Exact scores</th><th className="num">Max possible</th></tr>
+          <tr><th>#</th><th>Bracket</th><th className="num">Points</th><th className="num">Winners right</th><th className="num">Differences right</th><th className="num">Exact scores</th><th className="num">Max possible</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (
@@ -27,12 +27,14 @@ export default async function Leaderboard() {
               <td>{r.rank}</td>
               <td>{locked ? <Link href={`/brackets/${r.id}`}>{r.name}</Link> : r.name}</td>
               <td className="num"><strong>{r.total}</strong></td>
+              <td className="num">{r.correctWinners}</td>
+              <td className="num">{r.correctDiffs}</td>
               <td className="num">{r.exacts}</td>
               <td className="num">{r.possible} / {MAX_POINTS}</td>
             </tr>
           ))}
           {rows.length === 0 && (
-            <tr><td colSpan={5} className="muted">The pool is empty. <Link href="/bracket">Be the first one in.</Link></td></tr>
+            <tr><td colSpan={7} className="muted">The pool is empty. <Link href="/bracket">Be the first one in.</Link></td></tr>
           )}
         </tbody>
       </table>

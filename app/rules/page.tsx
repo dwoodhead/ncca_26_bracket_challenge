@@ -47,7 +47,7 @@ export default function Rules() {
       <h2>Leaderboard</h2>
       <ul>
         <li>The most points possible is {MAX_POINTS}.</li>
-        <li>Ties are broken by the number of exact scores, then by the most points still possible.</li>
+        <li>Ties on points are broken by, in order: the most games with the winner picked correctly, then the most games with the goal difference picked correctly, then the most exact scores.</li>
         <li>Scores update automatically from NCAA.com every 30 minutes during the tournament (Dec. 4, 3 p.m. ET to Dec. 6, 9 p.m. ET).</li>
       </ul>
     </section>

@@ -36,6 +36,8 @@ export function scoreBracket(picks: Picks, results: Record<number, GameResult>) 
   const games: GameScore[] = [];
   let total = 0;
   let exacts = 0;
+  let correctWinners = 0;
+  let correctDiffs = 0;
   for (const g of GAMES) {
     const r = results[g.id];
     const p = picks[String(g.id)];
@@ -51,6 +53,8 @@ export function scoreBracket(picks: Picks, results: Record<number, GameResult>) 
     const exactPt = p.a === aa && p.b === ab ? 2 : 0;
     const t = winnerPts + goalsAPt + goalsBPt + diffPt + exactPt;
     if (exactPt) exacts++;
+    if (winnerPts) correctWinners++;
+    if (diffPt) correctDiffs++;
     total += t;
     games.push({ gameId: g.id, winnerPts, goalsAPt, goalsBPt, diffPt, exactPt, total: t });
   }
@@ -62,7 +66,7 @@ export function scoreBracket(picks: Picks, results: Record<number, GameResult>) 
     const eliminated = w && isEliminated(w, results);
     possible += (eliminated ? 0 : WINNER_POINTS[g.round]) + 5;
   }
-  return { total, exacts, games, possible };
+  return { total, exacts, correctWinners, correctDiffs, games, possible };
 }
 
 function isEliminated(team: string, results: Record<number, GameResult>) {
