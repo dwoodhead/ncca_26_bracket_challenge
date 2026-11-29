@@ -2,7 +2,7 @@ import "server-only";
 import { db, rpc } from "./supabase";
 import { parseNcaaBracket } from "./ncaa.ts";
 import { scoreBracket, type GameResult } from "./scoring.ts";
-import { NCAA_BRACKET_URL, type Picks } from "./tournament.ts";
+import { NCAA_BRACKET_URL, SYNC_END, SYNC_EVERY_MINUTES, SYNC_START, type Picks } from "./tournament.ts";
 
 export type BracketRow = {
   id: string;
@@ -59,17 +59,19 @@ export async function getLeaderboard() {
   });
 }
 
-const SYNC_EVERY_MS = 60_000;
 
 /**
- * Pull scores from ncaa.com if the last attempt is older than a minute.
+ * Pull scores from ncaa.com at most every 30 minutes, and only during the tournament window
+ * (first game on Dec 4 through Dec 6, 9 p.m. ET). Admins can force a pull any time.
  * Games an admin has marked "manual" are left alone.
  */
 export async function syncScoresIfStale(force = false) {
+  const now = Date.now();
+  if (!force && (now < SYNC_START.getTime() || now > SYNC_END.getTime())) return { skipped: true };
   const client = db();
   const { data: state } = await client.from("sync_state").select("*").eq("id", 1).single();
   const last = state?.last_attempt ? new Date(state.last_attempt).getTime() : 0;
-  if (!force && Date.now() - last < SYNC_EVERY_MS) return { skipped: true };
+  if (!force && now - last < SYNC_EVERY_MINUTES * 60_000) return { skipped: true };
   await updateSync({ last_attempt: new Date().toISOString() });
   try {
     const res = await fetch(NCAA_BRACKET_URL, {

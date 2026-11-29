@@ -7,6 +7,11 @@ export const LOCK_AT = new Date(
   process.env.NEXT_PUBLIC_LOCK_AT || "2026-12-04T20:00:00Z",
 );
 
+// Pull scores from NCAA.com only between the first game and Dec 6, 9 p.m. ET.
+export const SYNC_START = LOCK_AT;
+export const SYNC_END = new Date(process.env.SYNC_END || "2026-12-07T02:00:00Z");
+export const SYNC_EVERY_MINUTES = 30;
+
 export function isLocked(now: Date = new Date()): boolean {
   return now.getTime() >= LOCK_AT.getTime();
 }
