@@ -9,7 +9,7 @@ export default function Rules() {
       <h2>Making your bracket</h2>
       <ul>
         <li>Sign in with your email. One bracket per email address.</li>
-        <li>Give your bracket a name. Names must be appropriate; offensive names are blocked.</li>
+        <li>Give your bracket a name.</li>
         <li>Predict the final score of all {GAMES.length} games. The team you give more goals to advances to the next round. Ties aren&apos;t allowed.</li>
         <li>You can edit your bracket as many times as you like until the first game starts: <strong>{lock} ET</strong>. After that, all brackets are locked and everyone&apos;s picks become visible.</li>
       </ul>
