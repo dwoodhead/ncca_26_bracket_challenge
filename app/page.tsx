@@ -8,7 +8,7 @@ export default function Home() {
       <p className="eyebrow">2026 National Collegiate Men&apos;s Water Polo Championship</p>
       <h1>NCAA Bracket <span className="accent">Challenge</span> 2026</h1>
       <p className="lead">
-        Eight teams. Seven games. Three days of splashing, shooting and skipping shots in San Diego. Call every winner, nail every score, and swim your way to the top of the leaderboard.
+        Pick. Watch. Win.
       </p>
       <p className="countdown"><Countdown to={LOCK_AT.toISOString()} /></p>
       <div className="cta">
