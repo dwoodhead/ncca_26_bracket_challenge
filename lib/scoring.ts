@@ -28,7 +28,7 @@ export function actualSlots(results: Record<number, GameResult>) {
  * - Winner: 2 / 4 / 8 points by round if the bracket's predicted winner won.
  * - Score guess, compared slot by slot (top team vs top team, bottom vs bottom):
  *   1 for the top team's goals, 1 for the bottom team's goals,
- *   1 for the goal difference, 2 bonus for the exact score.
+ *   1 for the winning margin (only if the predicted winner won), 2 bonus for the exact score.
  */
 export function scoreBracket(picks: Picks, results: Record<number, GameResult>) {
   const predicted = predictedTeams(picks);
@@ -46,10 +46,12 @@ export function scoreBracket(picks: Picks, results: Record<number, GameResult>) 
     if (!ta || !tb || r.scores[ta] == null || r.scores[tb] == null) continue;
     const aa = r.scores[ta];
     const ab = r.scores[tb];
-    const winnerPts = predicted.winners[g.id] && predicted.winners[g.id] === r.winner ? WINNER_POINTS[g.round] : 0;
+    const pickedWinner = !!predicted.winners[g.id] && predicted.winners[g.id] === r.winner;
+    const winnerPts = pickedWinner ? WINNER_POINTS[g.round] : 0;
     const goalsAPt = p.a === aa ? 1 : 0;
     const goalsBPt = p.b === ab ? 1 : 0;
-    const diffPt = Math.abs(p.a - p.b) === Math.abs(aa - ab) ? 1 : 0;
+    // The margin only counts when the predicted winner actually won by that many goals.
+    const diffPt = pickedWinner && Math.abs(p.a - p.b) === Math.abs(aa - ab) ? 1 : 0;
     const exactPt = p.a === aa && p.b === ab ? 2 : 0;
     const t = winnerPts + goalsAPt + goalsBPt + diffPt + exactPt;
     if (exactPt) exacts++;

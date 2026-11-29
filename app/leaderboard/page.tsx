@@ -19,7 +19,7 @@ export default async function Leaderboard() {
       </p>
       <table className="table leaderboard">
         <thead>
-          <tr><th>#</th><th>Bracket</th><th className="num">Points</th><th className="num">Winners right</th><th className="num">Differences right</th><th className="num">Exact scores</th><th className="num">Max possible</th></tr>
+          <tr><th>#</th><th>Bracket</th><th className="num">Points</th><th className="num">Winners right</th><th className="num">Margins right</th><th className="num">Exact scores</th><th className="num">Max possible</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (

@@ -56,6 +56,19 @@ test("scores a bracket against results", () => {
   assert.equal(s.possible, s.total + 7 + 5 + 13);
 });
 
+test("margin point needs the right winner", () => {
+  const results: Record<number, GameResult> = {
+    3: { id: 3, status: "final", scores: { Stanford: 11, "Long Beach St.": 8 }, winner: "Stanford" },
+  };
+  const flipped = { ...picks, "3": { a: 9, b: 12 } }; // Long Beach St. by 3, but Stanford won by 3
+  const g = scoreBracket(flipped, results).games.find((x) => x.gameId === 3)!;
+  assert.equal(g.diffPt, 0);
+  assert.equal(g.total, 0);
+  const right = scoreBracket({ ...picks, "3": { a: 13, b: 10 } }, results).games.find((x) => x.gameId === 3)!;
+  assert.equal(right.diffPt, 1);
+  assert.equal(right.total, 2 + 1);
+});
+
 test("validates picks", () => {
   assert.ok(validatePicks(picks).picks);
   assert.match(validatePicks({ ...picks, "3": { a: 5, b: 5 } }).error!, /tie/);

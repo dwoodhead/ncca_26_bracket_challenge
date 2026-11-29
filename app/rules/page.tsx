@@ -30,14 +30,14 @@ export default function Rules() {
         <tbody>
           <tr><td>The right number of goals for the first team</td><td>1</td></tr>
           <tr><td>The right number of goals for the second team</td><td>1</td></tr>
-          <tr><td>The right goal difference between the teams</td><td>1</td></tr>
+          <tr><td>The right winning margin (only counts if you also picked the winner)</td><td>1</td></tr>
           <tr><td>Bonus for the exact score</td><td>2</td></tr>
           <tr><td><strong>Exact score total</strong></td><td><strong>5</strong></td></tr>
         </tbody>
       </table>
       <p className="muted">
         Example: you guess UCLA 12, CUI 8 and it ends UCLA 12, CUI 7. You get 2 for the winner and 1 for UCLA&apos;s goals, so 3 points.
-        If it ends UCLA 11, CUI 7 you get 2 for the winner and 1 for the 4-goal difference.
+        If it ends UCLA 11, CUI 7 you get 2 for the winner and 1 for the 4-goal margin. If CUI wins 12-8, you get nothing, even though the margin is also 4.
       </p>
       <p className="muted">
         In the semifinals and final, score guesses are compared by bracket position (the top team against the top team, the bottom team against the bottom team), even if the teams you picked to get there were knocked out.
@@ -47,7 +47,7 @@ export default function Rules() {
       <h2>Leaderboard</h2>
       <ul>
         <li>The most points possible is {MAX_POINTS}.</li>
-        <li>Ties on points are broken by, in order: the most games with the winner picked correctly, then the most games with the goal difference picked correctly, then the most exact scores.</li>
+        <li>Ties on points are broken by, in order: the most games with the winner picked correctly, then the most games with the winning margin picked correctly, then the most exact scores.</li>
         <li>Scores update automatically from NCAA.com every 30 minutes during the tournament (Dec. 4, 3 p.m. ET to Dec. 6, 9 p.m. ET).</li>
       </ul>
     </section>
