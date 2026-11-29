@@ -32,7 +32,7 @@ export default async function Leaderboard() {
             </tr>
           ))}
           {rows.length === 0 && (
-            <tr><td colSpan={5} className="muted">No brackets yet. <Link href="/bracket">Be the first.</Link></td></tr>
+            <tr><td colSpan={5} className="muted">The pool is empty. <Link href="/bracket">Be the first one in.</Link></td></tr>
           )}
         </tbody>
       </table>

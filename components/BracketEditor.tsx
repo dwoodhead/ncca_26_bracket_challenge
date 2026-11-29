@@ -54,10 +54,10 @@ export default function BracketEditor({
     <form action={action} className="editor">
       <label className="field">
         <span>Bracket name</span>
-        <input name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required placeholder="e.g. Splash Brothers" />
+        <input name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required placeholder="e.g. Skip Shot Society" />
       </label>
       <p className="muted small">
-        Enter the score you expect for every game. The team with more goals advances. No ties.
+        Punch in your predicted score for every game. More goals moves on. No ties in this pool, so somebody has to win.
       </p>
       <input type="hidden" name="picks" value={JSON.stringify(draft)} />
       <div className="bracket">
@@ -106,7 +106,7 @@ export default function BracketEditor({
       </div>
       <div className="actions">
         <button type="submit" disabled={pending}>
-          {pending ? "Saving…" : isNew ? "Submit bracket" : "Save changes"}
+          {pending ? "Saving…" : isNew ? "Lock it in" : "Save changes"}
         </button>
         {state.message ? <span className={state.ok ? "ok" : "error"}>{state.message}</span> : null}
       </div>

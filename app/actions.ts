@@ -95,7 +95,7 @@ export async function saveBracket(_: FormState, form: FormData): Promise<FormSta
     return { ok: false, message: "Couldn't save your bracket. Please try again." };
   }
   revalidatePath("/bracket");
-  return { ok: true, message: "Saved! You can keep editing until the first game starts." };
+  return { ok: true, message: "Saved! 🌊 You can keep tweaking until the first game starts." };
 }
 
 // ---------- Admin ----------

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Shrikhand, Nunito } from "next/font/google";
 import "./globals.css";
+
+const groovy = Shrikhand({ weight: "400", subsets: ["latin"], variable: "--font-groovy" });
+const body = Nunito({ subsets: ["latin"], variable: "--font-body" });
 import { SITE_NAME } from "@/lib/tournament";
 import { currentUser, isAdmin } from "@/lib/supabase";
 import { signOut } from "./actions";
@@ -13,11 +17,11 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   return (
-    <html lang="en">
+    <html lang="en" className={`${groovy.variable} ${body.variable}`}>
       <body>
         <header className="site-header">
           <Link href="/" className="brand">
-            <span className="ball" aria-hidden>●</span> {SITE_NAME}
+            <span className="ball" aria-hidden>🤽</span> {SITE_NAME}
           </Link>
           <nav>
             <Link href="/bracket">My Bracket</Link>
@@ -36,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main>{children}</main>
         <footer className="site-footer">
-          2026 National Collegiate Men&apos;s Water Polo Championship · Canyonview Pool, San Diego · Dec. 4–6. Just for fun, no wagering.
+          2026 National Collegiate Men&apos;s Water Polo Championship · Canyonview Pool, San Diego · Dec. 4–6. Bragging rights only, no wagering.
         </footer>
       </body>
     </html>

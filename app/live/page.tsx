@@ -15,7 +15,7 @@ export default async function Live() {
   return (
     <section>
       <AutoRefresh seconds={60} />
-      <h1>Live Bracket</h1>
+      <h1>Live from the Pool</h1>
       <p className="muted">Scores from NCAA.com, updated every 30 minutes from the first game until Dec. 6 at 9 p.m. ET. Last updated {updated}.</p>
       <BracketGrid cells={cells} champion={champion} />
     </section>

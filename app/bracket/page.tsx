@@ -35,7 +35,7 @@ export default async function MyBracket() {
 
   return (
     <section>
-      <h1>{bracket ? "Edit your bracket" : "Create your bracket"}</h1>
+      <h1>{bracket ? "Tweak your bracket" : "Build your bracket"}</h1>
       <p className="muted">
         Signed in as {user.email}. <Countdown to={LOCK_AT.toISOString()} />.
       </p>
