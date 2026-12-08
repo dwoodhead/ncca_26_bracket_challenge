@@ -11,6 +11,24 @@ export const LOCK_AT = new Date(
 export const SYNC_START = LOCK_AT;
 export const SYNC_END = new Date(process.env.SYNC_END || "2026-12-07T02:00:00Z");
 export const SYNC_EVERY_MINUTES = 30;
+// If a game (usually the championship) is still not final when the window closes,
+// keep pulling for up to this long so the last result isn't missed.
+export const SYNC_GRACE_DAYS = 7;
+
+/**
+ * Whether it's time to pull scores. Inside the window: every SYNC_EVERY_MINUTES.
+ * After it: only while some game isn't final yet, for at most SYNC_GRACE_DAYS.
+ */
+export function shouldSync(
+  now: number,
+  lastAttempt: number,
+  allFinal: boolean,
+): boolean {
+  if (now < SYNC_START.getTime()) return false;
+  if (now > SYNC_END.getTime() && (allFinal || now > SYNC_END.getTime() + SYNC_GRACE_DAYS * 86_400_000))
+    return false;
+  return now - lastAttempt >= SYNC_EVERY_MINUTES * 60_000;
+}
 
 export function isLocked(now: Date = new Date()): boolean {
   return now.getTime() >= LOCK_AT.getTime();

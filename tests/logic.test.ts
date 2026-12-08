@@ -85,3 +85,26 @@ test("filters bracket names", () => {
   assert.ok(checkBracketName("ab").error);
   assert.ok(checkBracketName("<script>").error);
 });
+
+test("keeps pulling scores after the window until the championship is final", async () => {
+  const { shouldSync, SYNC_START, SYNC_END } = await import("../lib/tournament.ts");
+  const hour = 3_600_000, day = 24 * hour;
+  const after = SYNC_END.getTime() + 2 * day; // e.g. Dec 8
+  assert.equal(shouldSync(SYNC_START.getTime() - hour, 0, false), false, "not before the first game");
+  assert.equal(shouldSync(SYNC_START.getTime() + hour, 0, false), true, "during the window");
+  assert.equal(shouldSync(SYNC_START.getTime() + hour, SYNC_START.getTime() + 50 * 60_000, false), false, "at most every 30 min");
+  assert.equal(shouldSync(after, 0, false), true, "final still missing after the window");
+  assert.equal(shouldSync(after, 0, true), false, "stops once every game is final");
+  assert.equal(shouldSync(SYNC_END.getTime() + 8 * day, 0, false), false, "gives up after a week");
+});
+
+test("parses a final championship pod", () => {
+  const champHtml = html.replace(
+    /<div id="301"[\s\S]*?<\/a><\/div>/,
+    '<div id="301" class="play-pod game-pod pod-0 final"><a><div class="pod-status"><span class="state">FINAL</span></div><div class="teams">' +
+      '<div class="team winner"><span class="name">Fordham</span><span class="score">11</span></div>' +
+      '<div class="team"><span class="name">Long Beach St.</span><span class="score">9</span></div></div></a></div>',
+  );
+  const g7 = parseNcaaBracket(champHtml).find((g) => g.id === 7)!;
+  assert.deepEqual(g7, { id: 7, status: "final", scores: { Fordham: 11, "Long Beach St.": 9 }, winner: "Fordham" });
+});

@@ -5,7 +5,7 @@ Next.js on Vercel, Supabase for sign-in and data.
 
 - **My Bracket**: one bracket per email. Predict the score of all 7 games; the higher score advances. Editable until the first game (Dec 4, 3 p.m. ET).
 - **Rules**: winners 2/4/8 by round; score guess 1 + 1 + 1 (winning margin, only with the right winner) + 2 (exact).
-- **Live Bracket**: pulls scores from the official ncaa.com bracket page every 30 minutes, Dec 4 3 p.m. ET to Dec 6 9 p.m. ET (admins can pull any time).
+- **Live Bracket**: pulls scores from the official ncaa.com bracket page every 30 minutes, Dec 4 3 p.m. ET to Dec 6 9 p.m. ET, and after that for up to a week while any game (such as the championship) isn't final yet (admins can pull any time).
 - **Leaderboard**: ties broken by correct winners, then correct winning margins, then exact scores.
 - **Admin** (`/admin`, emails in `ADMIN_EMAILS`): fix a score by hand and pin it ("Manual") if ncaa.com is wrong or down.
 
